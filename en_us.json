@@ -1,0 +1,11 @@
+{
+  "key.category.smoking_module.emotes": "MyVisuals Emotes",
+  "key.smoking_module.emote": "Play / stop Cigar Emote",
+  "subtitles.smoking_module.lighter_open": "Lighter opens",
+  "subtitles.smoking_module.lighter_strike": "Lighter strikes",
+  "subtitles.smoking_module.lighter_close": "Lighter closes",
+  "subtitles.smoking_module.ignite": "Cigarette lights",
+  "subtitles.smoking_module.draw": "Breath draws in",
+  "subtitles.smoking_module.exhale": "Smoke exhales",
+  "subtitles.smoking_module.extinguish": "Ember goes out"
+}

@@ -1,0 +1,13 @@
+{
+  "key.category.visualsbyalatic.visuals": "MyVisuals",
+  "key.visualsbyalatic.open": "Open visual studio",
+  "key.visualsbyalatic.hud": "Edit HUD",
+  "key.visualsbyalatic.inspect": "Inspect sword",
+  "key.visualsbyalatic.freelook": "Freelook",
+  "key.visualsbyalatic.next_palette": "Next colour palette",
+  "key.visualsbyalatic.custom_colors": "Apply custom effect colours",
+  "key.visualsbyalatic.pvp_clean": "Load PvP Clean preset",
+  "key.visualsbyalatic.pvp_plus": "Load PvP Plus preset",
+  "key.visualsbyalatic.max_visuals": "Load Max Visuals preset",
+  "key.visualsbyalatic.undo_look": "Undo last preset or bulk edit"
+}

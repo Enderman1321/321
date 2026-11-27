@@ -1,0 +1,304 @@
+Only in b: .gitignore
+Only in b: LICENSE
+diff -ru a/README.md b/README.md
+--- a/README.md	2026-11-27 19:30:23.227276659 +0000
++++ b/README.md	2026-11-27 19:30:23.244439513 +0000
+@@ -1,14 +1,16 @@
+-# Visual Client Community
+-
+-Copyright (c) 2026 Alatic. Released under the MIT licence. Reuse is permitted; retain the copyright and licence notice in redistributed copies or substantial portions. Third-party components retain their own notices.
+-
+-## Install
+-Use Minecraft Java 1.21.11, Java 21, Fabric Loader 0.18.4 or newer, and Fabric API 0.141.3+1.21.11. Put the separately supplied community JAR in your instance's mods folder. Right Shift opens the GUI. No account, licence key or launcher is required.
+-
+-## Build
+-Install a JDK 21, then run `./gradlew build` (Windows: `gradlew.bat build`). The installable Fabric JAR is in `build/libs/`; use the normal JAR, not the `-sources` JAR. The build retrieves public Fabric/Minecraft dependencies. Local configs support saving, loading, import and export; no hosted config service is used.
+-
+-## Scope
+-This edition excludes World Shaders, Party and Tomorrowland. Authentication, licence checks, hardware identification, private server integrations, protection tooling, development captures and production data are not part of this release. Other visual modules remain included.
+-
+-The optional Windows media-session bridge has source in `native/windows-media/`. Other platforms keep the remaining music providers. See THIRD-PARTY-NOTICES.md and bundled font notices for third-party credits.
++# MyVisuals
++
++MyVisuals is a modified edition of **Visual Client Community** by Alatic
++(Copyright (c) 2026 Alatic, MIT licence - see `LICENSE`, which must stay in every copy).
++Changes in this edition: renamed to MyVisuals (mod name, GUI titles, keybind category,
++Rich Presence texts, jar name `myvisuals-1.0.0.jar`). Internal mod id and package names are unchanged.
++
++## Install
++Minecraft Java 1.21.11, Java 21, Fabric Loader 0.18.4+ and Fabric API 0.141.3+1.21.11.
++Put the built jar in your `mods` folder. Right Shift opens the GUI.
++
++## Build
++`./gradlew build` (Windows: `gradlew.bat build`). The installable jar is `build/libs/myvisuals-1.0.0.jar`
++(not the `-sources` one).
++
++See THIRD-PARTY-NOTICES.md for third-party credits.
+Only in b: SOURCE-MANIFEST.json
+diff -ru a/THIRD-PARTY-NOTICES.md b/THIRD-PARTY-NOTICES.md
+--- a/THIRD-PARTY-NOTICES.md	2026-11-27 19:30:23.229727244 +0000
++++ b/THIRD-PARTY-NOTICES.md	2026-11-27 19:30:23.244439513 +0000
+@@ -3,3 +3,5 @@
+ Visual Client Community: Copyright (c) 2026 Alatic, MIT (see LICENSE).
+ 
+ Module Betas additions retain their MIT notice in `src/main/resources/META-INF/licenses/module-betas/LICENSE` and the built JAR. Font licences are retained next to each bundled font. Imported visual assets retain provenance in `META-INF/imported-visuals.txt`; those materials are not relicensed by Alatic's MIT notice. Fabric Loader, Fabric API and Minecraft are separate dependencies with their own terms. Minecraft is not bundled.
++
++MyVisuals is a modified edition of Visual Client Community (Copyright (c) 2026 Alatic, MIT). The original copyright and licence notice are retained in LICENSE and in the built jar.
+diff -ru a/build.gradle b/build.gradle
+--- a/build.gradle	2026-11-27 19:30:23.201502552 +0000
++++ b/build.gradle	2026-11-27 19:30:23.233494255 +0000
+@@ -1,7 +1,7 @@
+ plugins { id 'fabric-loom' version '1.14.10' }
+-version = '1.18.9-community'
++version = '1.0.0'
+ group = 'dev.alatic'
+-base { archivesName = 'visual-client-community' }
++base { archivesName = 'myvisuals' }
+ repositories { mavenCentral() }
+ dependencies {
+     minecraft 'com.mojang:minecraft:1.21.11'
+Only in b: gradle
+Only in b: gradle.properties
+Only in b: gradlew
+Only in b: gradlew.bat
+Only in b: native
+Only in b: settings.gradle
+diff -ru a/src/main/java/dev/alatic/visuals/VisualsByAlatic.java b/src/main/java/dev/alatic/visuals/VisualsByAlatic.java
+--- a/src/main/java/dev/alatic/visuals/VisualsByAlatic.java	2026-11-27 19:30:23.224714231 +0000
++++ b/src/main/java/dev/alatic/visuals/VisualsByAlatic.java	2026-11-27 19:30:23.243002626 +0000
+@@ -139,7 +139,7 @@
+       client.setScreen(new dev.alatic.visuals.menu.AlaticTitleScreen());
+     }
+     org.slf4j.LoggerFactory.getLogger("visualsbyalatic")
+-            .info("VISUALS BY ALATIC {} initialized for Fabric 1.21.11",
++            .info("MYVISUALS {} initialized for Fabric 1.21.11",
+                     FabricLoader.getInstance().getModContainer("visualsbyalatic").orElseThrow()
+                             .getMetadata().getVersion().getFriendlyString());
+   }
+Only in b/src/main/java/dev/alatic/visuals: audio
+Only in b/src/main/java/dev/alatic/visuals: bootstrap
+Only in b/src/main/java/dev/alatic/visuals: config
+Only in b/src/main/java/dev/alatic/visuals/discord: DiscordIpc.java
+Only in b/src/main/java/dev/alatic/visuals/discord: DiscordPresence.java
+diff -ru a/src/main/java/dev/alatic/visuals/discord/PresenceActivity.java b/src/main/java/dev/alatic/visuals/discord/PresenceActivity.java
+--- a/src/main/java/dev/alatic/visuals/discord/PresenceActivity.java	2026-11-27 19:30:23.218742255 +0000
++++ b/src/main/java/dev/alatic/visuals/discord/PresenceActivity.java	2026-11-27 19:30:23.240043217 +0000
+@@ -30,14 +30,14 @@
+       case "Multiplayer" -> s.flag("server") ? "Playing on " + game.server : "Playing multiplayer";
+       default -> "Crafting a better view";
+     };
+-    activity.addProperty("details", fallback(details, "Visuals By Alatic"));
++    activity.addProperty("details", fallback(details, "MyVisuals"));
+     activity.addProperty("state", fallback(join(game.mode, game.dimension, game.gameMode), game.mode));
+     JsonObject timestamps = new JsonObject();
+     timestamps.addProperty("start", game.sessionStart);
+     activity.add("timestamps", timestamps);
+     JsonObject assets = new JsonObject();
+     assets.addProperty("large_image", ICON_URL);
+-    assets.addProperty("large_text", "Visuals By Alatic");
++    assets.addProperty("large_text", "MyVisuals");
+     activity.add("assets", assets);
+     return activity;
+   }
+Only in b/src/main/java/dev/alatic/visuals/gui: FontMaterial.java
+Only in b/src/main/java/dev/alatic/visuals/gui: FontSelection.java
+Only in b/src/main/java/dev/alatic/visuals/gui: ShulkerPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui: ShulkerPreviewLayout.java
+Only in b/src/main/java/dev/alatic/visuals/gui: components
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: AttackIndicatorEditorScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ChinaHatPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ConfigChoiceScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ConfigLibraryScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ConfigUi.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: CraftedGui.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: CrosshairEditorScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: CrystalPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: DesignPreviews.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: DimensionSkyImageScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: EffectGalleryPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: EffectPreviewTiming.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: FootstepPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: GhostGalleryPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: GhostPreviewModel.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: GhostSkinPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: HaloPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: HandPlacementScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: HudEditorScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ImportedCombatPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ImportedItemPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ItemLookRasterizer.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: JumpCirclePreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: LarpPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: PetPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: PlayerAnimationPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: PlayerEffectPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: ScreenText.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: SkinImageScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: SkyImageScreen.java
+diff -ru a/src/main/java/dev/alatic/visuals/gui/screens/StudioScreen.java b/src/main/java/dev/alatic/visuals/gui/screens/StudioScreen.java
+--- a/src/main/java/dev/alatic/visuals/gui/screens/StudioScreen.java	2026-11-27 19:30:23.204334308 +0000
++++ b/src/main/java/dev/alatic/visuals/gui/screens/StudioScreen.java	2026-11-27 19:30:23.235201576 +0000
+@@ -132,7 +132,7 @@
+       float x, float y, float width, List<String> choices, Consumer<String> action) {}
+ 
+   public StudioScreen(Screen parent) {
+-    super(Text.literal("Visual Client"));
++    super(Text.literal("MyVisuals"));
+     this.parent = parent;
+     dev.alatic.visuals.audio.CustomGuiSounds.play("open");
+     if (remembered != null) {
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: SwingPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: SwordInspectPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: TrailGalleryPreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: TrailPreviewTiming.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: WaypointControl.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: WaypointDeleteScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: WaypointEditorScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: WaypointLayout.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: WaypointManagerScreen.java
+Only in b/src/main/java/dev/alatic/visuals/gui/screens: WearablePreview.java
+Only in b/src/main/java/dev/alatic/visuals/gui: themes
+Only in b/src/main/java/dev/alatic/visuals/gui: world
+Only in b/src/main/java/dev/alatic/visuals/hud: ChatHudEditor.java
+Only in b/src/main/java/dev/alatic/visuals/hud: ExperienceBarRenderer.java
+Only in b/src/main/java/dev/alatic/visuals/hud: ExperienceThemes.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudBounds.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudDefaultLayout.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudEditorSnapshot.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudManager.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudPalette.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudPlacement.java
+Only in b/src/main/java/dev/alatic/visuals/hud: HudVisibility.java
+Only in b/src/main/java/dev/alatic/visuals/hud: MusicControls.java
+Only in b/src/main/java/dev/alatic/visuals/hud: MusicProvider.java
+Only in b/src/main/java/dev/alatic/visuals/hud: MusicVisibility.java
+Only in b/src/main/java/dev/alatic/visuals/hud: NativeWindowsMediaBridge.java
+Only in b/src/main/java/dev/alatic/visuals/hud: PlaybackClock.java
+Only in b/src/main/java/dev/alatic/visuals/hud: WindowsMediaProvider.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: LyricCard.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: LyricLayout.java
+diff -ru a/src/main/java/dev/alatic/visuals/hud/lyrics/LyricLookup.java b/src/main/java/dev/alatic/visuals/hud/lyrics/LyricLookup.java
+--- a/src/main/java/dev/alatic/visuals/hud/lyrics/LyricLookup.java	2026-11-27 19:30:23.222161333 +0000
++++ b/src/main/java/dev/alatic/visuals/hud/lyrics/LyricLookup.java	2026-11-27 19:30:23.241488540 +0000
+@@ -30,7 +30,7 @@
+     // and retain strict recording matching rather than substituting unrelated lyrics.
+     for (String endpoint : new String[]{"get?" + query + "&duration=" + duration, "search?" + query}) {
+       var request = HttpRequest.newBuilder(URI.create("https://lrclib.net/api/" + endpoint))
+-          .timeout(Duration.ofSeconds(8)).header("User-Agent", "VisualsByAlatic (Minecraft lyrics)").GET().build();
++          .timeout(Duration.ofSeconds(8)).header("User-Agent", "MyVisuals (Minecraft lyrics)").GET().build();
+       try {
+         HttpResponse<byte[]> response;
+         try { response = request(HTTP, request); }
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: LyricStyle.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: LyricTextRenderer.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: LyricTimeline.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: Lyrics.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: LyricsHttp.java
+Only in b/src/main/java/dev/alatic/visuals/hud/lyrics: WorldLyrics.java
+Only in b/src/main/java/dev/alatic/visuals: imported
+Only in b/src/main/java/dev/alatic/visuals/menu: AccountSkinWidget.java
+Only in b/src/main/java/dev/alatic/visuals/menu: AlaticPauseScreen.java
+diff -ru a/src/main/java/dev/alatic/visuals/menu/AlaticTitleScreen.java b/src/main/java/dev/alatic/visuals/menu/AlaticTitleScreen.java
+--- a/src/main/java/dev/alatic/visuals/menu/AlaticTitleScreen.java	2026-11-27 19:30:23.206997325 +0000
++++ b/src/main/java/dev/alatic/visuals/menu/AlaticTitleScreen.java	2026-11-27 19:30:23.235927403 +0000
+@@ -29,7 +29,7 @@
+   private int skinX, skinY, skinWidth, skinHeight;
+   private boolean profileOpen;
+   private net.minecraft.client.gui.widget.ButtonWidget profileButton;
+-  public AlaticTitleScreen(){super(Text.literal("Visual Client"));}
++  public AlaticTitleScreen(){super(Text.literal("MyVisuals"));}
+   @Override public void renderBackground(DrawContext g,int mx,int my,float dt){}
+   @Override protected void init(){if(skin==null)skin=client.getSkinProvider().supplySkinTextures(client.getGameProfile(),true);layout();}
+   @Override protected void refreshWidgetPositions(){layout();}
+Only in b/src/main/java/dev/alatic/visuals/menu: AtmosphereMotion.java
+Only in b/src/main/java/dev/alatic/visuals/menu: BackgroundTexture.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ButtonEditorScreen.java
+Only in b/src/main/java/dev/alatic/visuals/menu: CelestialServerScreen.java
+Only in b/src/main/java/dev/alatic/visuals/menu: CustomBackgroundImport.java
+Only in b/src/main/java/dev/alatic/visuals/menu: DimensionSkyImport.java
+Only in b/src/main/java/dev/alatic/visuals/menu: GlassContainerMaterial.java
+Only in b/src/main/java/dev/alatic/visuals/menu: GlassMenus.java
+Only in b/src/main/java/dev/alatic/visuals/menu: LaunchArtwork.java
+Only in b/src/main/java/dev/alatic/visuals/menu: LiquidGlass.java
+Only in b/src/main/java/dev/alatic/visuals/menu: LoadingFallback.java
+Only in b/src/main/java/dev/alatic/visuals/menu: LoadingProgress.java
+Only in b/src/main/java/dev/alatic/visuals/menu: LoadingTextures.java
+Only in b/src/main/java/dev/alatic/visuals/menu: MenuAction.java
+Only in b/src/main/java/dev/alatic/visuals/menu: MenuBackdrop.java
+Only in b/src/main/java/dev/alatic/visuals/menu: MenuBackdropContrast.java
+Only in b/src/main/java/dev/alatic/visuals/menu: MenuText.java
+Only in b/src/main/java/dev/alatic/visuals/menu: MenuThemeScreen.java
+Only in b/src/main/java/dev/alatic/visuals/menu: MenuThemes.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ModMenuBridge.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ModsScreen.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ProfileCapeModel.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ReportingButtons.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ServerArtwork.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ServerMenuLayout.java
+Only in b/src/main/java/dev/alatic/visuals/menu: ServerReorder.java
+Only in b/src/main/java/dev/alatic/visuals/menu: SmoothMenuText.java
+Only in b/src/main/java/dev/alatic/visuals/menu: TempleButton.java
+Only in b/src/main/java/dev/alatic/visuals/menu: TerrainLoadingScene.java
+Only in b/src/main/java/dev/alatic/visuals/menu: TooltipStyle.java
+Only in b/src/main/java/dev/alatic/visuals: mixins
+Only in b/src/main/java/dev/alatic/visuals: modules
+Only in b/src/main/java/dev/alatic/visuals: rendering
+Only in b/src/main/java/dev/alatic/visuals: util
+Only in b/src/main/resources: META-INF
+Only in b/src/main/resources/assets: minecraft
+Only in b/src/main/resources/assets/smoking_module: items
+diff -ru a/src/main/resources/assets/smoking_module/lang/en_us.json b/src/main/resources/assets/smoking_module/lang/en_us.json
+--- a/src/main/resources/assets/smoking_module/lang/en_us.json	2026-11-27 19:30:23.212440403 +0000
++++ b/src/main/resources/assets/smoking_module/lang/en_us.json	2026-11-27 19:30:23.238734287 +0000
+@@ -1,5 +1,5 @@
+ {
+-  "key.category.smoking_module.emotes": "Visual Client Emotes",
++  "key.category.smoking_module.emotes": "MyVisuals Emotes",
+   "key.smoking_module.emote": "Play / stop Cigar Emote",
+   "subtitles.smoking_module.lighter_open": "Lighter opens",
+   "subtitles.smoking_module.lighter_strike": "Lighter strikes",
+Only in b/src/main/resources/assets/smoking_module: models
+Only in b/src/main/resources/assets/smoking_module: sounds
+Only in b/src/main/resources/assets/smoking_module: sounds.json
+Only in b/src/main/resources/assets/smoking_module: textures
+Only in b/src/main/resources/assets/visualsbyalatic: font
+Only in b/src/main/resources/assets/visualsbyalatic: icon.png
+Only in b/src/main/resources/assets/visualsbyalatic: imported
+Only in b/src/main/resources/assets/visualsbyalatic: items
+diff -ru a/src/main/resources/assets/visualsbyalatic/lang/en_us.json b/src/main/resources/assets/visualsbyalatic/lang/en_us.json
+--- a/src/main/resources/assets/visualsbyalatic/lang/en_us.json	2026-11-27 19:30:23.209695799 +0000
++++ b/src/main/resources/assets/visualsbyalatic/lang/en_us.json	2026-11-27 19:30:23.237229773 +0000
+@@ -1,5 +1,5 @@
+ {
+-  "key.category.visualsbyalatic.visuals": "Visual Client",
++  "key.category.visualsbyalatic.visuals": "MyVisuals",
+   "key.visualsbyalatic.open": "Open visual studio",
+   "key.visualsbyalatic.hud": "Edit HUD",
+   "key.visualsbyalatic.inspect": "Inspect sword",
+Only in b/src/main/resources/assets/visualsbyalatic: media
+Only in b/src/main/resources/assets/visualsbyalatic: models
+Only in b/src/main/resources/assets/visualsbyalatic: particles
+Only in b/src/main/resources/assets/visualsbyalatic: post_effect
+Only in b/src/main/resources/assets/visualsbyalatic: shaders
+Only in b/src/main/resources/assets/visualsbyalatic: sounds
+Only in b/src/main/resources/assets/visualsbyalatic: sounds.json
+Only in b/src/main/resources/assets/visualsbyalatic: textures
+diff -ru a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
+--- a/src/main/resources/fabric.mod.json	2026-11-27 19:30:23.198815397 +0000
++++ b/src/main/resources/fabric.mod.json	2026-11-27 19:30:23.232192179 +0000
+@@ -2,10 +2,11 @@
+   "schemaVersion": 1,
+   "id": "visualsbyalatic",
+   "version": "${version}",
+-  "name": "Visual Client Community",
++  "name": "MyVisuals",
+   "icon": "assets/visualsbyalatic/icon.png",
+-  "description": "A cinematic, configurable client-side visual studio.",
++  "description": "Cinematic, configurable client-side visual studio. Based on Visual Client Community by Alatic (MIT).",
+   "authors": [
++    "MyVisuals",
+     "Alatic"
+   ],
+   "environment": "client",
+Only in b/src/main/resources: visualsbyalatic.mixins.json
+Only in b/src: test

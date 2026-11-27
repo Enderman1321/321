@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "visualsbyalatic",
+  "version": "${version}",
+  "name": "MyVisuals",
+  "icon": "assets/visualsbyalatic/icon.png",
+  "description": "Cinematic, configurable client-side visual studio. Based on Visual Client Community by Alatic (MIT).",
+  "authors": [
+    "MyVisuals",
+    "Alatic"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "dev.alatic.visuals.modules.combat.TotemParticleType"
+    ],
+    "client": [
+      "dev.alatic.visuals.VisualsByAlatic"
+    ]
+  },
+  "mixins": [
+    "visualsbyalatic.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "license": "MIT"
+}
